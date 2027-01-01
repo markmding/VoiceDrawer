@@ -1,0 +1,85 @@
+[package]
+name = "voicedrawer"
+version = "0.49.25"
+description = "VoiceDrawer 声屉 · 几屉旧文，半匣思绪。——本地 AI 会议录音整理工具"
+authors = ["EZVE"]
+edition = "2024"
+rust-version = "1.85"
+
+[lib]
+# `_lib` 后缀用于让库名唯一，避免与 bin 名冲突（Windows 上的已知问题）
+name = "voicedrawer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "rustls", "stream", "http2"] }
+futures-util = "0.3"
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
+blake3 = "1"
+uuid = { version = "1", features = ["v4"] }
+# 系统回收站（应用内回收站清理时把文件交给操作系统回收站，绝不直接硬删用户数据）
+trash = "5"
+chrono = "0.4"
+walkdir = "2"
+# 文档库扫描 .docx 用：docx 本质是 ZIP（word/document.xml 里存正文）。
+# 只开 deflate，关掉 bzip2/zstd/aes 等用不上的后端，保持体积与编译时间可控。
+zip = { version = "2", default-features = false, features = ["deflate"] }
+# `protocol-asset` 供前端播放录音：<audio src="E:\..."> 在 WebView 里加载不了，
+# 必须走 asset:// 协议（见 tauri.conf.json 的 assetProtocol 与 CSP media-src）。
+tauri = { version = "2", features = ["tray-icon", "protocol-asset"] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.37", features = ["bundled"] }
+sha2 = "0.10"
+
+# 音频采集（PRD §4.2）
+cpal = "0.16"
+hound = "3.5"
+rubato = "0.16"
+# 压缩格式解码（m4a/aac/mp3/flac/ogg）：whisper.cpp 的 miniaudio 后端解不了 AAC，
+# 扫描层却接受 m4a —— 不自己解码就只能把「解不了」当成插件错误抛给用户。
+symphonia = { version = "0.5", default-features = false, features = ["aac", "isomp4", "mp3", "flac", "ogg", "vorbis", "pcm", "wav", "adpcm", "alac"] }
+
+# 插件与子进程调用（PRD §5）
+# 注意：插件一律以独立进程调用，不加载 dylib（硬约束 #5），故无需 libloading。
+sherpa-onnx = { version = "2", features = ["static"] }
+sqlite-vec = "0.1"
+pinyin = "0.11.0"
+
+# 繁转简：纯 Rust 的 OpenCC 实现（Apache-2.0），词典内嵌，不引入外部可执行文件。
+# whisper 对中文常输出繁体，直接落库会让「简体界面 + 繁体文稿」长期并存。
+ferrous-opencc = "0.4"
+# 界面语言「跟随系统」：只读系统 locale，无额外传递依赖。
+sys-locale = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+# 开机自启动只写当前用户注册表 Run 项，不需要管理员权限。
+winreg = "0.56"
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+# Tauri 用这个 feature 判断「生产环境还是开发环境」。
+#
+# 未启用时 `generate_context!` 认为处于开发模式，不把前端资源嵌进二进制，
+# 转而去找 `build.devUrl`（http://localhost:1420）—— 于是**独立运行的 exe
+# 会报「找不到页面」**。`tauri build` 会自动带上它，手动 `cargo build` 不会。
+#
+# 打包发行版必须启用它，详见 `scripts/package.mjs`。
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

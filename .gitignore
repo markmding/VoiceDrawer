@@ -1,0 +1,56 @@
+# 依赖与构建产物
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/target-test/
+src-tauri/gen/schemas/
+*.tsbuildinfo
+
+# 本地运行数据：录音文件、数据库、配置、密钥、模型缓存
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# 临时文件
+tmp/
+*.log
+
+# 环境与编辑器
+.env
+.env.*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 工具状态与设计源文件（不随仓库分发）
+# - `.claude/`：本机 AI 助手的 hook 配置
+# - `.dsh-acl-recovery/`：本机 ACL 修复工具的备份/报告
+# - 根目录图标源稿：用于重新生成 src-tauri/icons 与 static，设计源不进仓库
+.claude/
+.dsh-acl-recovery/
+/VoiceDrawer-icon.png
+
+# 版本机制的运行状态与打包产物
+.version-state.json
+release/
+
+# 本地调试用的真实模型与插件二进制（开发期保留在工作区，不提交）
+# 规则：仓库根 plugins/ 与 models/ 放真实二进制 + GGUF 模型，方便每次开发直接跑；
+#       完整开发周期结束时手动清理。这里只排除「大文件」，保留 manifest.json /
+#       README.md / tokens.txt / keywords.txt 等小文本与配置进 git。
+plugins/**/*.exe
+plugins/**/*.dll
+plugins/**/*.dylib
+plugins/**/*.so
+plugins/**/*.onnx
+plugins/**/*.bin
+plugins/**/*.gguf
+plugins/**/*.zip
+# PaddleOCR-json 模型目录含 .pdmodel/.pdiparams/字典等大文件，不提交；由安装包或本地资产提供
+plugins/ocr/paddle-json/models/
+models/**/*.onnx
+models/**/*.bin
+models/**/*.gguf
+models/**/*.zip

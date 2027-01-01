@@ -1,0 +1,684 @@
+/* VoiceDrawer · 声屉 —— 全局样式与主题变量
+ *
+ * 主题通过 <html data-theme="light|dark"> 切换，
+ * 变量定义在 :root 与 [data-theme='dark'] 两处。
+ * 后续 M6 的 i18n / 主题切换在此基础上扩展。
+ */
+
+:root {
+  /* 品牌 —— 与产品图标同色系（图标主色 #3a4a0a 深橄榄绿，H≈75°）
+   *
+   * 浅色主题不用图标原色：#3a4a0a 在白底上过暗、发黑，按钮失去活力。
+   * 取同色相的中深橄榄 #4a6b0f —— 白字压在上面对比约 5.8:1，过 WCAG AA。
+   */
+  --brand-accent: #4a6b0f;
+  --brand-accent-hover: #3b5708;
+
+  /* 表面 */
+  --bg-base: #f6f7f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-hover: #f0f1f4;
+
+  /* 文本 */
+  --fg-base: #1a1c1f;
+  --fg-muted: #5c6270;
+  --fg-subtle: #8a909e;
+  --fg-on-accent: #ffffff;
+
+  /* 边框 */
+  --border-base: #e3e5ea;
+  --border-strong: #cdd0d8;
+
+  /* 语义色 */
+  --danger: #e5484d;
+  --warning: #f5a524;
+  --success: #30a46c;
+
+  /* 录音状态 */
+  --record-active: #e5484d;
+  --record-idle: #30a46c;
+  /* 录音器入口（深红实心按钮） */
+  --recorder-bg: #9f1d24;
+  --recorder-bg-hover: #7f161c;
+
+  /* 尺寸 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* 共用交互控件高度：行内次要操作 / 常规按钮 / 整行提交 */
+  --control-height-sm: 24px;
+  --control-height-md: 32px;
+  --control-height-lg: 40px;
+
+  --font-ui:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "SF Mono", "Cascadia Code", Consolas, "Noto Sans Mono", monospace;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  /* 深色主题：同色相提亮到柠檬橄榄，深底上对比约 9.7:1 */
+  --brand-accent: #a8c93f;
+  --brand-accent-hover: #bcd94f;
+
+  --bg-base: #16181c;
+  --bg-surface: #1e2025;
+  --bg-elevated: #26292f;
+  --bg-hover: #2c2f36;
+
+  --fg-base: #e8eaed;
+  --fg-muted: #a4aab5;
+  --fg-subtle: #767c88;
+  --fg-on-accent: #16181c;
+
+  --border-base: #2e3239;
+  --border-strong: #3d424b;
+
+  --danger: #ff6369;
+  --warning: #ffb224;
+  --success: #4cc38a;
+  --recorder-bg: #b3262f;
+  --recorder-bg-hover: #931b23;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--fg-base);
+  background: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  height: 100%;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   共用交互控件 —— 所有页面的按钮尺寸都从这里取
+
+   这些 class 写在 app.css 而不是页面 <style> 里：Svelte 的作用域样式按组件
+   编译，跨页面/子组件匹配不到，各页便各写一套 small-btn、tiny-btn，逐渐
+   分叉成 29px / 39px 两种高度。统一成三档高度 + 固定内边距，文字不参与
+   撑高，中英日韩切换时按钮也不会忽高忽低。
+   特殊角色（录音大按钮、圆形播放键、纯文字链接、列表行）保留各自外观。
+   ══════════════════════════════════════════════════════════════════ */
+
+.small-btn,
+.tiny-btn,
+.save-btn,
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  font-family: inherit;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+/* 常规文字按钮：列表工具栏、面板操作、弹窗按钮 */
+.small-btn {
+  height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--fg-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.small-btn:hover:not(:disabled) {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.small-btn.active:not(.primary) {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.small-btn.primary {
+  border-color: var(--brand-accent);
+  background: var(--brand-accent);
+  color: var(--fg-on-accent);
+}
+
+.small-btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--brand-accent) 86%, var(--fg-base));
+  border-color: color-mix(in srgb, var(--brand-accent) 86%, var(--fg-base));
+  color: var(--fg-on-accent);
+}
+
+/* 危险操作默认描边；与 primary 叠用时才是实心红按钮 */
+.small-btn.danger:not(.primary) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.small-btn.danger:not(.primary):hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.small-btn.primary.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--fg-on-accent);
+}
+
+.small-btn.primary.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 86%, var(--fg-base));
+  border-color: color-mix(in srgb, var(--danger) 86%, var(--fg-base));
+  color: var(--fg-on-accent);
+}
+
+/* 行内次要操作：表格行、列表项里的紧凑动作 */
+.tiny-btn {
+  height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 11px;
+}
+
+.tiny-btn:hover:not(:disabled) {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.tiny-btn.active:not(.primary) {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.tiny-btn.primary {
+  border-color: var(--brand-accent);
+  background: var(--brand-accent);
+  color: var(--fg-on-accent);
+}
+
+.tiny-btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--brand-accent) 86%, var(--fg-base));
+  border-color: color-mix(in srgb, var(--brand-accent) 86%, var(--fg-base));
+  color: var(--fg-on-accent);
+}
+
+.tiny-btn.danger:not(.primary) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.tiny-btn.danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.tiny-btn.primary.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--fg-on-accent);
+}
+
+.tiny-btn.primary.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 86%, var(--fg-base));
+  border-color: color-mix(in srgb, var(--danger) 86%, var(--fg-base));
+  color: var(--fg-on-accent);
+}
+
+/* 表单底部的整行提交按钮（设置页 / 模型页） */
+.save-btn {
+  width: 100%;
+  height: var(--control-height-lg);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--brand-accent);
+  color: var(--fg-on-accent);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.save-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--brand-accent) 86%, var(--fg-base));
+}
+
+.save-btn:disabled {
+  background: var(--bg-hover);
+  color: var(--fg-subtle);
+  cursor: not-allowed;
+}
+
+/* 筛选/分类胶囊：录音库、文稿库、提示词页共用 */
+.chip-btn {
+  height: var(--control-height-sm);
+  padding: 0 10px;
+  border: 1px solid var(--border-base);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--fg-muted);
+  font-size: 11px;
+}
+
+.chip-btn:hover {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.chip-btn.active {
+  border-color: var(--brand-accent);
+  background: color-mix(in srgb, var(--brand-accent) 12%, transparent);
+  color: var(--brand-accent);
+}
+
+.small-btn:disabled,
+.tiny-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.small-btn:active:not(:disabled),
+.tiny-btn:active:not(:disabled),
+.save-btn:active:not(:disabled),
+.chip-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.small-btn:focus-visible,
+.tiny-btn:focus-visible,
+.save-btn:focus-visible,
+.chip-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-accent) 45%, transparent);
+}
+
+.small-btn.primary.danger:focus-visible,
+.tiny-btn.primary.danger:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+/* 行内「按次选择模板」的小下拉框（知识库问答等）：与常规按钮同高 */
+.small-select {
+  height: var(--control-height-md);
+  max-width: 160px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--fg-base);
+  font-size: 13px;
+}
+
+.small-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--brand-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 5px;
+  border: 2px solid var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-subtle);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   共用数据表层 —— 录音库 / 文稿库 / 纪要库三处共用同一份列宽与语义
+
+   放在 app.css 而不是各自页面的 <style> 里，是因为 Svelte 的作用域样式
+   会被编译成 `table.svelte-xxx`（特异性 0,1,1），足以压过这里的
+   `.data-table`（0,1,0）。三套各写各的正是「样式不统一」的根源。
+
+   列宽预算（0.49.4 加入文件类型列）：固定列合计 614px，表格 min-width 800px。
+   默认窗口 1180px 内容宽 926px（1180 − 侧栏 190 − 左右内边距 64），
+   标题列得 312px；最小窗口 960px 只有 706px 可用，低于 800 时横滚兜底。
+   收窄的缘由：来源 / 状态 / 时间 / 操作原先太宽，表格在默认窗口被撑满且留白多。
+   ══════════════════════════════════════════════════════════════════ */
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.data-table {
+  width: 100%;
+  min-width: 800px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  border-bottom: 1px solid var(--border-base);
+  vertical-align: top;
+}
+
+.data-table th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  background: var(--bg-hover);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+/* 固定列一律 nowrap；只有标题列允许换行与断词 */
+.data-table td:not(.col-title),
+.data-table th:not(.col-title) {
+  white-space: nowrap;
+}
+
+.data-table td.col-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.col-sel {
+  width: 32px;
+}
+
+.col-title {
+  width: auto;
+}
+
+.col-kind {
+  width: 88px;
+}
+
+.col-type {
+  width: 60px;
+}
+
+.col-state {
+  width: 104px;
+}
+
+.col-num {
+  width: 72px;
+}
+
+.col-time {
+  width: 108px;
+}
+
+.col-act {
+  width: 150px;
+}
+
+.cell-title {
+  font-weight: 600;
+}
+
+.cell-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.cell-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: var(--space-1);
+  vertical-align: middle;
+}
+
+.cell-tag {
+  padding: 0 5px;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--fg-subtle);
+}
+
+.status-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.row-actions {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* ── 行内「⋯」更多菜单 ──
+   破坏性操作（移除 / 删除）收进这里，不与常用操作并排摆着误点。
+   用原生 <details> 实现：键盘可达、无焦点陷阱、不需要额外 JS 状态。 */
+.row-menu {
+  position: relative;
+}
+
+.row-menu > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-height-sm);
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 1;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-muted);
+}
+
+.row-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.row-menu[open] > summary {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.row-menu-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  min-width: 168px;
+  padding: var(--space-1);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row-menu-item {
+  text-align: left;
+  padding: 6px var(--space-2);
+  font-size: 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-base);
+  white-space: nowrap;
+}
+
+.row-menu-item:hover {
+  background: var(--bg-hover);
+}
+
+.row-menu-item.danger {
+  color: var(--danger);
+}
+
+.row-menu-sep {
+  height: 1px;
+  margin: 2px 0;
+  background: var(--border-base);
+}
+
+/* 共用模态：录音库的忽略清单原本自带一份，这里提出来给
+   「文件夹管理」复用，避免两套各自维护 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px var(--space-4);
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 920px;
+  /* 高度上限 + 内部滚动：960×600 的最小窗口下也装得下 */
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-base);
+}
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.modal-tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4) 0;
+  border-bottom: 1px solid var(--border-base);
+}
+
+.modal-tab {
+  padding: var(--space-1) var(--space-3);
+  font-size: 12px;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: var(--fg-subtle);
+}
+
+.modal-tab.active {
+  border-color: var(--border-base);
+  background: var(--bg-surface);
+  color: var(--fg-base);
+  font-weight: 600;
+}
+
+.modal-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+.modal-foot {
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--border-base);
+  background: var(--bg-hover);
+  color: var(--fg-subtle);
+  font-size: 11px;
+  line-height: 1.7;
+}
